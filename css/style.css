@@ -603,3 +603,27 @@ body.modal-open { overflow: hidden; }
   .card { box-shadow: none; break-inside: avoid; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ------------------------------------------------------------- sign-in */
+body.login #sidebar, body.login #topbar, body.login #bottombar { display: none; }
+body.login #shell { margin-left: 0; }
+.login-wrap { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 1.5rem 1rem; background: radial-gradient(ellipse at top, var(--sage-ll), var(--cream) 55%), var(--cream); margin: -.6rem -1.6rem -3rem; }
+.login-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: .8rem; padding: 1.6rem; }
+.login-card h1 { font-size: 1.6rem; }
+.login-brand { display: flex; align-items: center; gap: .7rem; margin-bottom: .4rem; }
+.login-brand b { display: block; font-family: var(--serif); letter-spacing: .05em; }
+.login-brand small { color: var(--ink-2); font-size: .78rem; }
+.btn.google { background: #fff; border-color: var(--line-2); padding: .7rem 1rem; font-size: .95rem; gap: .6rem; }
+.btn.google:hover { background: var(--paper-2); }
+.or { display: flex; align-items: center; gap: .6rem; color: var(--ink-3); font-size: .78rem; }
+.or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.login-card .form .btn { width: 100%; padding: .65rem; }
+.login-links { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.btn.guest { white-space: normal; margin-top: .2rem; color: var(--ink-3); }
+.acct { display: flex; align-items: center; gap: .8rem; }
+.acct img, .acct-i { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+.acct-i { display: grid; place-items: center; background: var(--sage-l); color: var(--sage-dd); font-weight: 700; font-size: 1.1rem; }
+details.card.adv > summary { padding: 0; }
+details.card.adv[open] > summary { margin-bottom: .8rem; }
+details.card.adv .card { box-shadow: none; border: 0; padding: 0; margin: 0; }
+@media (max-width: 860px) { .login-wrap { margin: -.4rem -.85rem -5.5rem; } }

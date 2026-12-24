@@ -102,6 +102,24 @@ export function replaceAll(data) {
   schedulePush();
 }
 
+/** Account cloud (Firebase) hooks — set by cloud.js once signed in. */
+let cloud = null;
+export function registerCloud(c) { cloud = c; }
+
+/** Replace local data with a copy from the cloud (does not push back). */
+export function applyRemote(remote) {
+  S = migrate(remote);
+  persist();
+  emit();
+}
+
+/** Wipe this device's copy only (used on sign-out / account switch). */
+export function resetLocal() {
+  S = defaultState();
+  persist();
+  emit();
+}
+
 export function resetAll() {
   S = defaultState();
   S.updatedAt = Date.now();
@@ -115,7 +133,7 @@ export function resetAll() {
 export const sync = { token: '', gistId: '', last: 0, status: 'off', error: '', user: '' };
 const syncListeners = new Set();
 export const onSync = (f) => syncListeners.add(f);
-function setStatus(st, err = '') { sync.status = st; sync.error = err; syncListeners.forEach((f) => f()); }
+export function setStatus(st, err = '') { sync.status = st; sync.error = err; syncListeners.forEach((f) => f()); }
 
 function loadSync() {
   try { Object.assign(sync, JSON.parse(localStorage.getItem(SYNC_KEY) || '{}')); } catch { /* ignore */ }
@@ -145,6 +163,7 @@ async function gh(path, opts = {}) {
 
 let pushTimer = null;
 function schedulePush() {
+  if (cloud) cloud.push();
   if (!sync.token || !sync.gistId) return;
   clearTimeout(pushTimer);
   setStatus('pending');

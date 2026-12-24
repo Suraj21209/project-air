@@ -6,6 +6,8 @@ import {
 import { esc, today, addDays, weekStart, monthKey, daysInMonth, fmtDate, fmtHM, hrs, pct, ago, sum, pad, ymd } from '../util.js';
 import { actions, ui, pageHead, card, tile, toast, subjectOptions, chapterOptions, subjDot } from '../ui.js';
 import { pbar } from '../charts.js';
+import { accountCard } from './account.js';
+import { cloudEnabled, account } from '../cloud.js';
 
 /* ---------------------------------------------------------------- targets */
 
@@ -148,7 +150,8 @@ export function renderSettings(r) {
   const st = S.settings;
   const papers = [...S.subjects].sort((a, b) => (st.papers[a.id] || '').localeCompare(st.papers[b.id] || ''));
   const connected = sync.token && sync.gistId;
-  return `${pageHead('Settings', 'Exam dates, definitions, cloud sync and backups.')}
+  return `${pageHead('Settings', 'Account, exam dates, definitions and backups.')}
+  ${accountCard()}
   <div class="cols-2">
     ${card('Profile', `<div class="form">
         <label>Your name<input name="name" value="${esc(st.name)}" data-chg="setField" placeholder="Shown in the greeting"></label>
@@ -164,7 +167,8 @@ export function renderSettings(r) {
   ${card('Examination dates', `<p class="muted small">${st.datesConfirmed ? 'Dates confirmed.' : '⚠ These are placeholder dates for January 2027. Replace them with the official ICSI time table and tick “confirmed”.'}</p>
     <div class="paper-grid form">${papers.map((s) => `<label>${subjDot(s)}${esc(s.short)} <small class="muted">G${s.group}</small><input type="date" value="${st.papers[s.id] || ''}" data-chg="setPaper" data-s="${s.id}"></label>`).join('')}</div>
     <label class="check"><input type="checkbox" name="datesConfirmed" ${st.datesConfirmed ? 'checked' : ''} data-chg="setField"> These are the official dates</label>`)}
-  ${card('Save across devices (cloud sync)', `<div class="sync-status s-${sync.status}"><i></i><b>${SYNC_TXT[sync.status] || sync.status}</b>${sync.last ? `<span class="muted small"> · last sync ${ago(sync.last)}</span>` : ''}${sync.error ? `<div class="small warn-text">${esc(sync.error)}</div>` : ''}</div>
+  ${cloudEnabled() && !connected ? '<details class="card adv"><summary><b>Advanced: GitHub Gist sync</b> <span class="muted small">(not needed when signed in)</span></summary>' : ''}
+  ${card(cloudEnabled() ? '' : 'Save across devices (cloud sync)', `<div class="sync-status s-${sync.status}"><i></i><b>${SYNC_TXT[sync.status] || sync.status}</b>${sync.last ? `<span class="muted small"> · last sync ${ago(sync.last)}</span>` : ''}${sync.error ? `<div class="small warn-text">${esc(sync.error)}</div>` : ''}</div>
     ${connected ? `<p class="small">Connected to GitHub as <b>${esc(sync.user || '…')}</b>. Every change uploads to a <b>private gist</b> in your account within a few seconds, and the newest copy loads whenever you open the site on any device.</p>
       <div class="row-actions"><button class="btn" data-act="syncNow">↻ Sync now</button><button class="btn" data-act="copyDeviceLink">📱 Copy setup link for another device</button><button class="btn ghost" data-act="syncPush">Force upload this device</button><button class="btn ghost danger" data-act="syncOff">Disconnect</button></div>`
       : `<ol class="steps small">
@@ -174,11 +178,12 @@ export function renderSettings(r) {
       </ol>
       <form class="inline-form" data-submit="syncConnect"><input name="token" type="password" placeholder="ghp_…" autocomplete="off" aria-label="GitHub token"><button class="btn primary">Connect</button></form>
       <p class="muted small">The token is stored only in this browser and is used only to read/write one private gist. Without sync, data is still saved automatically on this device.</p>`}`)}
+  ${cloudEnabled() && !connected ? '</details>' : ''}
   <div class="cols-2">
     ${card('Backup', `<p class="small muted">Download a full backup any time, or restore one.</p>
       <div class="row-actions"><button class="btn" data-act="exportData">⬇ Export backup</button>
       <label class="btn">⬆ Import backup<input type="file" accept="application/json,.json" data-chg="importData" hidden></label></div>`)}
-    ${card('Share', `<p class="small">Anyone you share the link with gets their <b>own private, empty study space</b> in their browser — they cannot see your data.</p>
+    ${card('Share', `<p class="small">Anyone you share the link with gets their <b>own private, empty study space</b> — they sign in with their own Google or email account and can never see your data.</p>
       <div class="row-actions"><button class="btn" data-act="copyShare">🔗 Copy website link</button></div>
       <p class="muted small">Tip: on your phone, open the site and choose “Add to Home Screen” to use it like an app.</p>`)}
   </div>

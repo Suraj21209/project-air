@@ -11,6 +11,8 @@ import { renderPlanner } from './views/planner.js';
 import { renderWeakness, renderProgress, renderCountdown, renderAir, renderReview } from './views/analysis.js';
 import { renderNotes } from './views/notes.js';
 import { renderTargets, renderSettings } from './views/settings.js';
+import { renderLogin } from './views/account.js';
+import { account, onAccount, startCloud, needsLogin, cloudEnabled } from './cloud.js';
 
 const NAV = [
   ['dashboard', 'Dashboard', '⌂'],
@@ -36,7 +38,7 @@ const ROUTES = {
   dashboard: renderDashboard, air: renderAir, hours: renderHours, focus: timer.renderFocus, zen: timer.renderZen,
   planner: renderPlanner, subjects: renderSubjects, subject: renderSubject, tax: renderTax, tests: renderTests,
   revision: renderRevision, weakness: renderWeakness, progress: renderProgress, notes: renderNotes, countdown: renderCountdown,
-  review: renderReview, targets: renderTargets, settings: renderSettings,
+  review: renderReview, targets: renderTargets, settings: renderSettings, login: renderLogin,
 };
 
 function parseHash() {
@@ -49,8 +51,11 @@ function parseHash() {
 const main = document.getElementById('main');
 
 function render() {
-  const r = parseHash();
+  let r = parseHash();
+  if (needsLogin() && r.name !== 'login') r = { name: 'login', args: [], q: {} };
+  if (cloudEnabled() && !account.ready && r.name !== 'zen') { main.innerHTML = '<p class="muted" style="padding:2rem">Opening your study space…</p>'; window.__airBooted = true; return; }
   document.body.classList.toggle('zen', r.name === 'zen');
+  document.body.classList.toggle('login', r.name === 'login');
   try {
     main.innerHTML = ROUTES[r.name](r);
   } catch (e) {
@@ -113,7 +118,9 @@ window.addEventListener('timer-change', () => rerender());
 
 function updateSync() {
   const el = document.getElementById('sync-ind');
-  const map = { off: ['local', 'Saved on this device'], idle: ['ok', 'Cloud sync on'], pending: ['pending', 'Saving…'], syncing: ['pending', 'Syncing…'], ok: ['ok', 'Synced'], error: ['error', 'Sync error'] };
+  if (cloudEnabled() && !account.user && account.ready) { el.className = 'sync-ind local'; el.innerHTML = '<i></i><span>Not signed in</span>'; el.href = '#/login'; el.title = 'Sign in to save your data to your account'; return; }
+  el.href = '#/settings';
+  const map = { off: ['local', 'Saved on this device'], idle: ['ok', 'Cloud sync on'], pending: ['pending', 'Saving…'], syncing: ['pending', 'Syncing…'], ok: ['ok', account.user ? 'Saved to account' : 'Synced'], error: ['error', 'Sync error'] };
   const [cls, txt] = map[sync.status] || ['local', ''];
   el.className = `sync-ind ${cls}`;
   el.innerHTML = `<i></i><span>${txt}</span>`;
@@ -169,6 +176,8 @@ let pendingRender = false;
 new MutationObserver(() => { if (pendingRender && !document.querySelector('.modal-bg')) { pendingRender = false; rerender(); } }).observe(document.getElementById('modal-root'), { childList: true });
 onSync(updateSync);
 updateSync();
+onAccount(() => { updateSync(); if (!document.querySelector('.modal-bg')) rerender(); if (account.user && location.hash.startsWith('#/login')) location.hash = '#/dashboard'; });
+startCloud();
 window.addEventListener('hashchange', () => { document.body.classList.remove('menu-open'); render(); window.scrollTo(0, 0); });
 
 // one-time device setup link: #/settings?connect=TOKEN
