@@ -20,7 +20,7 @@ export function weakness() {
     chapterAvg[s.id] = ms.length ? sum(ms) / ms.length : 0;
   }
   const mist = {};
-  S.mistakes.forEach((m) => { if (!m.chapterId) return; const x = (mist[m.chapterId] ||= { open: 0, total: 0, wrongAgain: 0 }); x.total++; if (!m.resolved) x.open++; x.wrongAgain += m.wrongAgain || 0; });
+  S.mistakes.forEach((m) => { if (!m.chapterId) return; const x = (mist[m.chapterId] || (mist[m.chapterId] = { open: 0, total: 0, wrongAgain: 0 })); x.total++; if (!m.resolved) x.open++; x.wrongAgain += m.wrongAgain || 0; });
   const out = [];
   for (const { s, c } of allChapters()) {
     const reasons = [];

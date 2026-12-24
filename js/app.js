@@ -63,6 +63,7 @@ function render() {
   document.getElementById('page-title').textContent = item ? item[1] : 'PROJECT AIR';
   document.title = item && item[0] !== 'dashboard' ? `${item[1]} · PROJECT AIR` : 'PROJECT AIR';
   updateTimerBits();
+  window.__airBooted = true;
 }
 
 function rerender() {

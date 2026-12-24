@@ -10,7 +10,7 @@ import { pbar } from '../charts.js';
 /* ---------------------------------------------------------------- targets */
 
 actions.tgtSet = (el) => { S.targets[el.name] = Math.max(0, +el.value || 0); commit(); };
-actions.tgtSubj = (el) => { const t = (S.targets.subject[el.dataset.s] ||= { hours: 0, questions: 0 }); t[el.dataset.f] = Math.max(0, +el.value || 0); commit(); };
+actions.tgtSubj = (el) => { const t = (S.targets.subject[el.dataset.s] || (S.targets.subject[el.dataset.s] = { hours: 0, questions: 0 })); t[el.dataset.f] = Math.max(0, +el.value || 0); commit(); };
 actions.deadlineAdd = (form) => {
   const c = findChapter(form.querySelector('[name=chapterId]').value)?.c;
   const d = form.querySelector('[name=deadline]').value;

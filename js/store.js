@@ -262,7 +262,7 @@ export function idx() {
     for (const x of S.sessions) {
       const m = sessMin(x);
       day[x.date] = (day[x.date] || 0) + m;
-      (daySub[x.date] ||= {})[x.subjectId] = (daySub[x.date][x.subjectId] || 0) + m;
+      (daySub[x.date] || (daySub[x.date] = {}))[x.subjectId] = (daySub[x.date][x.subjectId] || 0) + m;
       if (x.chapterId) chap[x.chapterId] = (chap[x.chapterId] || 0) + m;
       sub[x.subjectId] = (sub[x.subjectId] || 0) + m;
       const q = +x.questions || 0;

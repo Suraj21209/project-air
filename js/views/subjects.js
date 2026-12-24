@@ -59,7 +59,7 @@ actions.chRev = (el) => {
   } else {
     f.c.rev[lv] = today();
     S.revLog.push({ date: today(), subjectId: f.s.id, chapterId: f.c.id, level: lv });
-    if (f.c.status === 'ns' || f.c.status === 'learn') { f.c.status = 'done'; f.c.completedOn ||= today(); }
+    if (f.c.status === 'ns' || f.c.status === 'learn') { f.c.status = 'done'; f.c.completedOn = f.c.completedOn || today(); }
     toast(`${lv === 'q' ? 'Quick revision' : lv.toUpperCase()} marked · ${f.c.name}`);
   }
   commit();
@@ -225,11 +225,11 @@ function revCalendar() {
   const n = daysInMonth(mk);
   const firstDow = (parseYmd(mk + '-01').getDay() + 6) % 7;
   const done = {}, due = {};
-  S.revLog.forEach((r) => { if (r.date.startsWith(mk)) (done[r.date] ||= []).push(r); });
-  allChapters().forEach(({ s, c }) => { const nd = nextRevDue(c); if (nd && nd.date.startsWith(mk)) (due[nd.date] ||= []).push({ s, c, nd }); });
+  S.revLog.forEach((r) => { if (r.date.startsWith(mk)) (done[r.date] || (done[r.date] = [])).push(r); });
+  allChapters().forEach(({ s, c }) => { const nd = nextRevDue(c); if (nd && nd.date.startsWith(mk)) (due[nd.date] || (due[nd.date] = [])).push({ s, c, nd }); });
   // overdue items shown on today
   const t = today();
-  if (t.startsWith(mk)) allChapters().forEach(({ s, c }) => { const nd = nextRevDue(c); if (nd && nd.date < t) (due[t] ||= []).push({ s, c, nd, overdue: true }); });
+  if (t.startsWith(mk)) allChapters().forEach(({ s, c }) => { const nd = nextRevDue(c); if (nd && nd.date < t) (due[t] || (due[t] = [])).push({ s, c, nd, overdue: true }); });
   let cells = '';
   for (let i = 0; i < firstDow; i++) cells += '<span class="cal-cell blank"></span>';
   for (let i = 1; i <= n; i++) {

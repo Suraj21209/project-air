@@ -21,7 +21,7 @@ let audio;
 function beep() {
   if (!S.settings.pomodoro.sound) return;
   try {
-    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     [0, 0.35, 0.7].forEach((t) => {
       const o = audio.createOscillator(), g = audio.createGain();
       o.frequency.value = 660; o.type = 'sine';
@@ -38,7 +38,7 @@ function notify(msg) {
 }
 
 export function startFocus(subjectId, chapterId, durMin) {
-  try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); } catch { /* ignore */ }
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch { /* ignore */ }
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch { /* ignore */ }
   if (T.cycleDay !== today()) { T.cycle = 0; T.cycleDay = today(); }
   Object.assign(T, { phase: 'focus', running: true, segStart: Date.now(), acc: 0, durMin: +durMin || S.settings.pomodoro.focus, blockStart: Date.now(), subjectId, chapterId });

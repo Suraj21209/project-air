@@ -42,6 +42,24 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="tip" role="tooltip"></div>
   <noscript>PROJECT AIR needs JavaScript enabled.</noscript>
+  <script>
+    // Startup safety net: if the app cannot start (very old browser, blocked script), say why instead of a blank page.
+    window.__airErr = [];
+    window.addEventListener('error', function (e) {
+      var src = e.filename || (e.target && (e.target.src || e.target.href)) || '';
+      window.__airErr.push((e.message || 'failed to load') + (src ? ' @ ' + String(src).split('/').pop() + (e.lineno ? ':' + e.lineno : '') : ''));
+    }, true);
+    function __airFail(why) {
+      if (window.__airBooted) return;
+      var m = document.getElementById('main');
+      if (!m) return;
+      m.innerHTML = '<div class="card" style="margin:1rem auto;max-width:560px"><h2>PROJECT AIR could not start in this browser</h2>' +
+        '<p>Open the link in an up-to-date <b>Chrome</b> (Android / laptop) or <b>Safari</b> (iPhone). If you opened it inside WhatsApp, Instagram or Telegram, tap ⋮ / Share and choose <b>Open in browser</b>.</p>' +
+        '<p class="muted small">' + why + '</p><p class="muted small" style="word-break:break-all">' + navigator.userAgent + '</p></div>';
+    }
+    setTimeout(function () { __airFail('Details: ' + (window.__airErr.join(' | ') || 'the app did not finish loading (slow or blocked connection?)')); }, 9000);
+  </script>
+  <script nomodule>__airFail('This browser is too old to run the app.');</script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

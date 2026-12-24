@@ -7,7 +7,7 @@ import { pbar } from '../charts.js';
 
 const TYPE_LABEL = Object.fromEntries(TASK_TYPES);
 const PRI_LABEL = Object.fromEntries(PRIORITIES);
-const day = (d) => (S.planner[d] ||= []);
+const day = (d) => (S.planner[d] || (S.planner[d] = []));
 const taskMin = (t) => { const a = toMin(t.start), b = toMin(t.end); if (isNaN(a) || isNaN(b)) return 0; return b >= a ? b - a : b + 1440 - a; };
 const findTask = (d, id) => (S.planner[d] || []).find((t) => t.id === id);
 
@@ -67,7 +67,7 @@ actions.copyYesterday = (el) => {
 actions.todoAdd = (form) => {
   const d = form.dataset.d, inp = form.querySelector('input');
   if (!inp.value.trim()) return;
-  (S.todos[d] ||= []).push({ id: uid(), text: inp.value.trim(), done: false });
+  (S.todos[d] || (S.todos[d] = [])).push({ id: uid(), text: inp.value.trim(), done: false });
   commit();
   setTimeout(() => document.querySelector('#todo-form input')?.focus(), 20);
 };
